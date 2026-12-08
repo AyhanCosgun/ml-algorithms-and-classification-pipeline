@@ -17,6 +17,6 @@ ANSI_RESET = "\033[0m"
 ANSI_WARNING = "\033[1;33m"  # bold yellow
 ANSI_ERROR = "\033[1;31m"    # bold red
 
-#cli overrideble defaults
+# cli overrideble defaults
 DEFAULT_LEARNING_RATE = 0.1
 DEFAULT_MAX_ITER = 10000

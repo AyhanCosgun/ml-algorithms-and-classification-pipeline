@@ -23,7 +23,7 @@ def main():
     if len(sys.argv) != 2:
         print("Usage: python split.py train_knight.csv")
         return
-    train_path = Path(__file__).resolve().parent / sys.argv[1]
+    train_path = Path(__file__).resolve().parent.parent / "data" / sys.argv[1]
 
     train_data = load_csv(train_path)
     if train_data is None:
@@ -53,9 +53,11 @@ def main():
     print("\n Value percentage of validation data:")
     print(validation["knight"].value_counts(normalize=True).map("{:.2%}".format))
 
-    output_dir = Path(__file__).resolve().parent
-    training.to_csv(output_dir.parent / "data" / "training_knight.csv", index=False)
-    validation.to_csv(output_dir.parent / "data" / "validation_knight.csv", index=False)
+    output_dir = Path(__file__).resolve().parent.parent / "data"
+    training.to_csv(output_dir / "training_knight.csv", index=False)
+    print(f"Training data saved to {output_dir / 'training_knight.csv'}")
+    validation.to_csv(output_dir / "validation_knight.csv", index=False)
+    print(f"Validation data saved to {output_dir / 'validation_knight.csv'}")
 
 
 if __name__ == "__main__":

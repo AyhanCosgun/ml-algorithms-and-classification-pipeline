@@ -147,7 +147,7 @@ def visualize_interactive(mileages, prices, iterations, mile_mean, mile_std, pri
     current_metric_info = metric_info[displayed_metric]
 
     # Global state
-    state = {'current_iter': 0}
+    state = {'current_iter': 0, 'closed': False}
 
     # Create figure (make left plot wider than right)
     fig = plt.figure(figsize=(14, 6))
@@ -318,7 +318,23 @@ def visualize_interactive(mileages, prices, iterations, mile_mean, mile_std, pri
                 bbox=dict(boxstyle='round', facecolor=conv_color, alpha=0.8))
 
         fig.tight_layout()
-        plt.draw()
+        fig.canvas.draw_idle()
+
+    def close_visualization():
+        """Stops the event loop and closes the figure cleanly."""
+        if state['closed']:
+            return
+        state['closed'] = True
+        try:
+            fig.canvas.stop_event_loop()
+        except Exception:
+            pass
+        if plt.fignum_exists(fig.number):
+            plt.close(fig)
+
+    def on_close(_event):
+        """Window close event handler (e.g. corner X button)."""
+        close_visualization()
 
     def on_key(event):
         """Keyboard event handler."""
@@ -339,11 +355,12 @@ def visualize_interactive(mileages, prices, iterations, mile_mean, mile_std, pri
                 state['current_iter'] += 1
                 update_plot()
         
-        elif event.key == 'q' or event.key == 'escape':  # Exit
-            plt.close()
+        elif event.key in ('q', 'escape'):  # Exit
+            close_visualization()
     
-    # Bind the event handler
+    # Bind event handlers
     fig.canvas.mpl_connect('key_press_event', on_key)
+    fig.canvas.mpl_connect('close_event', on_close)
     
     # Show the first iteration
     update_plot()
@@ -363,7 +380,18 @@ def visualize_interactive(mileages, prices, iterations, mile_mean, mile_std, pri
     print(f"\nDisplayed Metric: {current_metric_info['name']}")
     print("=" * 60)
     
-    plt.show()
+    is_gui_backend = getattr(fig.canvas, 'required_interactive_framework', None) is not None
+    if is_gui_backend:
+        plt.show(block=False)
+        try:
+            while not state['closed'] and plt.fignum_exists(fig.number):
+                fig.canvas.start_event_loop(0.05)
+        except KeyboardInterrupt:
+            pass
+        finally:
+            close_visualization()
+    else:
+        plt.show()
 
 
 def parse_arguments():

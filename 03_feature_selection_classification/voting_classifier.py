@@ -27,19 +27,19 @@ def load_csv(path: Path) -> pd.DataFrame | None:
 def main():
 
     if len(sys.argv) != 3:
-        print("Usage: python democracy.py train_knight.csv test_knight.csv")
+        print("Usage: python voting_classifier.py train_knight.csv test_knight.csv")
         return
 
     output_dir = Path(__file__).resolve().parent
 
-    train_path = output_dir.parent / sys.argv[1]
+    train_path = output_dir.parent / "data" / sys.argv[1]
     train_data = load_csv(train_path)
     if train_data is None:
         print(f"Failed to load {train_path.name}.")
         print("Aborting...")
         return
 
-    test_path = output_dir.parent / sys.argv[2]
+    test_path = output_dir.parent / "data" / sys.argv[2]
     test_data = load_csv(test_path)
     if test_data is None:
         print(f"Failed to load {test_path.name}.")

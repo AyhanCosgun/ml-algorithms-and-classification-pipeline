@@ -24,8 +24,8 @@ def main():
 
     output_dir = Path(__file__).resolve().parent
 
-    predictions_path = output_dir.parent / sys.argv[1]
-    truth_path = output_dir.parent / sys.argv[2]
+    predictions_path = output_dir.parent / "data" / sys.argv[1]
+    truth_path = output_dir.parent / "data" / sys.argv[2]
     predictions = load_txt(predictions_path)
     truth = load_txt(truth_path)
 

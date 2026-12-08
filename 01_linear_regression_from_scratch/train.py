@@ -19,6 +19,7 @@ from constants import (
     CONVERGENCE_THRESHOLD
 )
 
+
 def read_dataset(filename):
     """
     Reads the dataset from a CSV file and returns two lists:
@@ -120,6 +121,7 @@ def read_dataset(filename):
         print(f"Error: Data reading error: {e}")
         sys.exit(1)
 
+
 def parse_arguments():
     """
     Parses command-line arguments.
@@ -166,6 +168,7 @@ def parse_arguments():
 
     return args.learning_rate, args.max_iter
 
+
 def normalize_data(data):
     """
     Normalizes the given data using Z-score normalization.
@@ -200,6 +203,7 @@ def normalize_data(data):
     
     return normalized_data, mean, std_dev
 
+
 def calculate_cost(mileages, prices, theta0, theta1):
     """
     Calculates the cost (mean squared error) of an approximation given by the parameters.
@@ -220,6 +224,7 @@ def calculate_cost(mileages, prices, theta0, theta1):
 
     cost = total_error / (2 * m)
     return cost     
+
 
 def train_model(mileages, prices, learning_rate, max_iter):
     """
@@ -294,6 +299,7 @@ def train_model(mileages, prices, learning_rate, max_iter):
     
     return theta0, theta1
 
+
 def denormalize_thetas(theta0_normed, theta1_normed, mile_mean, mile_std, price_mean, price_std):
     """
     Converts normalized theta values back to the original scale.
@@ -322,6 +328,7 @@ def denormalize_thetas(theta0_normed, theta1_normed, mile_mean, mile_std, price_
 
     return theta0_denormed, theta1_denormed
 
+
 def save_thetas(theta0, theta1):
     """
     Saves θ0 and θ1 values to a CSV file.
@@ -336,6 +343,7 @@ def save_thetas(theta0, theta1):
     except Exception as e:
         print(f"Error: Failed to save theta values: {e}")
         sys.exit(1)
+
 
 def main():
     """

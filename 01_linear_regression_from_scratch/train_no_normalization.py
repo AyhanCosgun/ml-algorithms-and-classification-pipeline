@@ -28,7 +28,14 @@ from constants import (
 )
 
 RAW_SCALE_THETA_FILE = "thetas_no_normalization.csv"
+
+# Without normalization, raw mileages (~10^5) make the theta1 gradient (error * mileage)
+# ~10^5 times larger than theta0's gradient, giving a stability limit of ~1.55e-10.
+# Using DEFAULT_LEARNING_RATE = 0.1 from constants.py exceeds this limit and causes
+# immediate divergence/OverflowError, so a tiny fixed step (1e-11) is required here
+# (which in turn makes theta0 move too slowly to converge within 1,000,000 iterations).
 RAW_SCALE_DEFAULT_LEARNING_RATE = 1e-11
+
 RAW_SCALE_PROGRESS_EVERY = 10000
 RAW_SCALE_RELATIVE_CONVERGENCE_THRESHOLD = 1e-9
 RAW_SCALE_PATIENCE = 20
@@ -143,7 +150,12 @@ def read_data(filename):
 
 
 def normalize_data(data):
+    """
+    Computes mean and standard deviation for logging only.
 
+    NOTE: Normalization is intentionally DISABLED here so the model trains on
+    raw-scale values to demonstrate why normalization matters.
+    """
     # Compute the mean
     total = 0
     for value in data:
@@ -159,7 +171,14 @@ def normalize_data(data):
     
     variance = sum_squared_diff / len(data)
     std_dev = variance ** 0.5  # Square root
-    
+
+    # === NORMALIZATION DISABLED (commented out intentionally) ===
+    # In train.py, data is standardized with Z-score normalization:
+    #   if std_dev == 0:
+    #       normalized_data = [0.0] * len(data)
+    #   else:
+    #       normalized_data = [(value - mean) / std_dev for value in data]
+    #   return normalized_data, mean, std_dev
     return data, mean, std_dev
 
 
@@ -233,6 +252,16 @@ def train_model(
         print(f"Maximum iterations: {max_iterations}")
     print("-" * 50)
     
+    def report_incomplete_training(reason_message, info_message=None):
+        interrupted_cost = calculate_cost(mileages, prices, theta0, theta1)
+        print("\n" + "-" * 50)
+        print(reason_message)
+        print(f"Last completed iteration: {iteration}")
+        print(f"Current cost: {interrupted_cost:.6f}")
+        print("Convergence was not reached before interruption.")
+        if info_message:
+            print(info_message)
+
     try:
         # Gradient descent iterations
         while max_iterations is None or iteration < max_iterations:
@@ -296,14 +325,20 @@ def train_model(
 
             iteration += 1
     except KeyboardInterrupt:
-        interrupted_cost = calculate_cost(mileages, prices, theta0, theta1)
-        print("\n" + "-" * 50)
-        print("Training interrupted by user.")
-        print(f"Last completed iteration: {iteration}")
-        print(f"Current cost: {interrupted_cost:.6f}")
-        print("Convergence was not reached before interruption.")
+        report_incomplete_training("Training interrupted by user.")
         return theta0, theta1, False
-            
+
+    # Check convergence when the loop exits due to reaching max_iterations
+    if no_improvement_count < patience:
+        report_incomplete_training(
+            f"Training stopped: maximum iteration limit ({max_iterations}) reached.",
+            info_message=(
+                f"Info: Stable convergence checks = {no_improvement_count}/{patience}. "
+                "Without normalization, raw-scale gradients often fail to converge within max_iterations."
+            ),
+        )
+        return theta0, theta1, False
+
     print("-" * 50)
     print("Training completed!")
     final_cost = calculate_cost(mileages, prices, theta0, theta1)
@@ -313,7 +348,14 @@ def train_model(
 
 
 def denormalize_theta(theta0_norm, theta1_norm, mile_mean, mile_std, price_mean, price_std):
-
+    """
+    Returns parameters unchanged because normalization was skipped.
+    """
+    # === DENORMALIZATION DISABLED (commented out intentionally) ===
+    # In train.py, parameters learned on normalized data are converted back:
+    #   theta1_real = theta1_norm * (price_std / mile_std)
+    #   theta0_real = price_mean + theta0_norm * price_std - theta1_real * mile_mean
+    #   return theta0_real, theta1_real
     return theta0_norm, theta1_norm
 
 
@@ -366,7 +408,7 @@ def parse_arguments_argparse():
     parser.add_argument(
         "--max-iter",
         type=int,
-        default=None,
+        default=1000000,
         help="Optional safety limit for iterations",
     )
 
@@ -408,7 +450,9 @@ def main():
         print(f"{warning_color}Technical note: The model will run, but more data is recommended for robust and generalizable training.{reset}\n")
         time.sleep(3)
     
-    # Intentionally skip normalization
+    # === NORMALIZATION SKIPPED ===
+    # normalize_data() has Z-score scaling commented out, so mileages_norm and
+    # prices_norm still hold the raw unnormalized values.
     print("\nNormalization disabled: training on raw data values...")
     mileages_norm, mile_mean, mile_std = normalize_data(mileages)
     prices_norm, price_mean, price_std = normalize_data(prices)
@@ -425,9 +469,10 @@ def main():
     )
 
     if not completed:
-        print("\nNo parameter file was written because training was stopped manually.")
+        print("\nNo parameter file was written because training ended without convergence.")
         return
     
+    # === DENORMALIZATION SKIPPED ===
     # Identity step kept so the structure stays comparable to train.py
     print("\nSkipping denormalization step (parameters are already on the raw scale)...")
     theta0, theta1 = denormalize_theta(

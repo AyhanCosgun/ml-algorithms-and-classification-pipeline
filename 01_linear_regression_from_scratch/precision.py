@@ -2,7 +2,7 @@
 # coding: utf-8
 
 """
-precision.py - Model accuracy evaluation program (BONUS)
+precision.py - Model accuracy evaluation program
 Evaluates the trained model using different metrics.
 
 Usage:
@@ -16,6 +16,7 @@ import argparse
 from constants import DEFAULT_DATA_FILE
 from train import read_dataset
 from predict import read_trained_data
+
 
 def calculate_mse(mileages, prices, theta_0, theta_1):
     """
@@ -38,6 +39,7 @@ def calculate_mse(mileages, prices, theta_0, theta_1):
     mse = total_squared_error / m
     return mse
 
+
 def calculate_rmse(mileages, prices, theta_0, theta_1):
     """
     Computes RMSE (Root Mean Squared Error).
@@ -51,6 +53,7 @@ def calculate_rmse(mileages, prices, theta_0, theta_1):
     mse = calculate_mse(mileages, prices, theta_0, theta_1)
     rmse = mse ** 0.5
     return rmse
+
 
 def calculate_r2(mileages, prices, theta_0, theta_1):
     """
@@ -84,6 +87,7 @@ def calculate_r2(mileages, prices, theta_0, theta_1):
 
     r2 = 1 - (ss_res / ss_tot) if ss_tot > 0 else 0.0
     return r2
+
 
 def parse_arguments():
     """
@@ -119,13 +123,14 @@ def parse_arguments():
         parser.error(f"Unsupported metric '{args.metric}'. Supported metrics: mse, rmse, r2.")
     return args.metric.lower()
 
+
 def main():
     """Main precision program."""
     print("=" * 50)
-    print("MODEL ACCURACY EVALUATION PROGRAM (BONUS)")
+    print("MODEL ACCURACY EVALUATION PROGRAM")
     print("=" * 50)
 
-    metric=parse_arguments()
+    metric = parse_arguments()
 
     print("\nReading data...")
     mileages, prices = read_dataset(DEFAULT_DATA_FILE)
@@ -135,7 +140,6 @@ def main():
     theta0, theta1 = read_trained_data()
     print(f"θ0 = {theta0:.6f}")
     print(f"θ1 = {theta1:.6f}")
-
 
     if metric == 'mse':
         mse = calculate_mse(mileages, prices, theta0, theta1)

@@ -8,6 +8,7 @@ from constants import DEFAULT_DATA_FILE, ANSI_WARNING, ANSI_RESET, ANSI_ERROR
 from train import read_dataset
 from predict import read_trained_data
 
+
 def main():
     
     print("=" * 50)
